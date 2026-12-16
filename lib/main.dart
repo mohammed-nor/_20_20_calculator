@@ -1,24 +1,7 @@
-/*import 'package:flutter/material.dart';
-import 'calculator.dart';
-
-void main() {
-  runApp(MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'My Calculator',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-      ),
-      home: Calculator(),
-    );
-  }
-}*/
-
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:upgrader/upgrader.dart';
+import 'screens/main_hub_screen.dart';
 
 void main() {
   runApp(MyApp());
@@ -37,7 +20,21 @@ class _MyAppState extends State<MyApp> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData.light(),
-      home: HomePage(),
+      locale: const Locale('ar', 'MA'),
+      supportedLocales: const [
+        Locale('ar', 'MA'),
+        Locale('ar', ''),
+        Locale('fr', ''),
+      ],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: const Directionality(
+        textDirection: TextDirection.rtl,
+        child: MainHubScreen(),
+      ),
     );
   }
 }
@@ -55,12 +52,7 @@ class _HomePageState extends State<HomePage> {
   bool _showMaxLimitWarning = false;
   String _operation = "";
   bool _isDarkMode = true;
-  List<String> _savedCalculations = [];
-
-  // Ad tracking variables
-  int _fullScreenAdsWatched = 0;
-  bool _adsDisabled = false;
-  DateTime? _adsDisabledUntil;
+  final List<String> _savedCalculations = [];
 
   void _addToSum(double value) {
     if (_sum + value > _maxSum) {
@@ -91,14 +83,6 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  void _resetSum() {
-    setState(() {
-      _sum = 0;
-      _operation = "";
-      _showMaxLimitWarning = false;
-    });
-  }
-
   void _toggleDarkMode() {
     setState(() {
       _isDarkMode = !_isDarkMode;
@@ -106,7 +90,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _manageMaxSum() {
-    TextEditingController _controller = TextEditingController(
+    TextEditingController controller = TextEditingController(
       text: _maxSum.toString(),
     );
     showDialog(
@@ -138,7 +122,7 @@ class _HomePageState extends State<HomePage> {
                 Container(
                   padding: EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Color(0xFF4F378A).withOpacity(0.1),
+                    color: const Color(0xFF4F378A).withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -167,7 +151,7 @@ class _HomePageState extends State<HomePage> {
                 ),
                 SizedBox(height: 24.0),
                 TextField(
-                  controller: _controller,
+                  controller: controller,
                   keyboardType: TextInputType.numberWithOptions(decimal: true),
                   style: TextStyle(
                     color: _isDarkMode ? Colors.white : Colors.black87,
@@ -227,7 +211,7 @@ class _HomePageState extends State<HomePage> {
                     Expanded(
                       child: ElevatedButton(
                         onPressed: () {
-                          double? newVal = double.tryParse(_controller.text);
+                          double? newVal = double.tryParse(controller.text);
                           if (newVal != null) {
                             setState(() {
                               _maxSum = newVal;
@@ -242,7 +226,9 @@ class _HomePageState extends State<HomePage> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           elevation: 4,
-                          shadowColor: Color(0xFF4F378A).withOpacity(0.5),
+                          shadowColor: const Color(
+                            0xFF4F378A,
+                          ).withValues(alpha: 0.5),
                         ),
                         child: Text(
                           "Save",
@@ -264,43 +250,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  void _incrementFullScreenAds() {
-    setState(() {
-      _fullScreenAdsWatched++;
-    });
-  }
-
-  void _watchAd() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) =>
-            FullScreenAdPage(onAdWatched: _incrementFullScreenAds),
-      ),
-    );
-  }
-
-  void _disableAdsForWeek() {
-    setState(() {
-      _adsDisabled = true;
-      _adsDisabledUntil = DateTime.now().add(Duration(days: 7));
-      _fullScreenAdsWatched = 0;
-    });
-  }
-
-  bool _shouldShowAds() {
-    if (!_adsDisabled) return true;
-
-    if (_adsDisabledUntil != null &&
-        DateTime.now().isAfter(_adsDisabledUntil!)) {
-      setState(() {
-        _adsDisabled = false;
-        _adsDisabledUntil = null;
-      });
-      return true;
-    }
-
-    return false;
-  }
+  void _incrementFullScreenAds() {}
 
   List<Color> _getGradientColors() {
     double percent = _maxSum > 0 ? _sum / _maxSum : 0;
@@ -308,26 +258,26 @@ class _HomePageState extends State<HomePage> {
     if (percent >= 1.0) {
       // 100% or more: Green
       return [
-        Color(0xFF66AA66).withOpacity(0.7),
-        Color(0xFF88CC88).withOpacity(0.7),
+        const Color(0xFF66AA66).withValues(alpha: 0.7),
+        const Color(0xFF88CC88).withValues(alpha: 0.7),
       ];
     } else if (percent >= 0.75) {
       // 75% to < 100%: Yellow
       return [
-        Color(0xFFBBBB55).withOpacity(0.7),
-        Color(0xFFDDDD77).withOpacity(0.7),
+        const Color(0xFFBBBB55).withValues(alpha: 0.7),
+        const Color(0xFFDDDD77).withValues(alpha: 0.7),
       ];
     } else if (percent >= 0.50) {
       // 50% to < 75%: Orange
       return [
-        Color(0xFFCC8855).withOpacity(0.7),
-        Color(0xFFDD9966).withOpacity(0.7),
+        const Color(0xFFCC8855).withValues(alpha: 0.7),
+        const Color(0xFFDD9966).withValues(alpha: 0.7),
       ];
     } else {
       // < 50%: Red
       return [
-        Color(0xFFBB6666).withOpacity(0.7),
-        Color(0xFFCC8888).withOpacity(0.7),
+        const Color(0xFFBB6666).withValues(alpha: 0.7),
+        const Color(0xFFCC8888).withValues(alpha: 0.7),
       ];
     }
   }
@@ -335,299 +285,326 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: _isDarkMode
-                ? [Color(0xFF1A1A2E), Color(0xFF16213E)]
-                : [Color(0xFFF5F7FA), Color(0xFFE8EEF5)],
+      body: UpgradeAlert(
+        dialogStyle: UpgradeDialogStyle.material,
+        showIgnore: false,
+        showLater: true,
+        upgrader: Upgrader(durationUntilAlertAgain: const Duration(days: 1)),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: _isDarkMode
+                  ? [Color(0xFF1A1A2E), Color(0xFF16213E)]
+                  : [Color(0xFFF5F7FA), Color(0xFFE8EEF5)],
+            ),
           ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Container(
-                      width: double.infinity,
-                      margin: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                      padding: EdgeInsets.symmetric(horizontal: 3, vertical: 3),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: _getGradientColors(),
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
+          child: SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Container(
+                        width: double.infinity,
+                        margin: EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 6,
                         ),
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color(0xFF4F378A).withOpacity(0.4),
-                            blurRadius: 6,
-                            offset: Offset(0, 4),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 3,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: _getGradientColors(),
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
                           ),
-                        ],
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            '$_sum',
-                            style: TextStyle(
-                              fontSize: 88,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                              //letterSpacing: 1,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(
+                                0xFF4F378A,
+                              ).withValues(alpha: 0.4),
+                              blurRadius: 6,
+                              offset: const Offset(0, 4),
                             ),
-                          ),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.0),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              '$_operation',
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              '$_sum',
                               style: TextStyle(
-                                fontSize: 14,
-                                color: Colors.white70,
-                                fontFamily: 'monospace',
-                                letterSpacing: 0.5,
+                                fontSize: 88,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                                //letterSpacing: 1,
+                              ),
+                            ),
+                            Container(
+                              constraints: BoxConstraints(maxHeight: 100),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.0),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: SingleChildScrollView(
+                                reverse: true,
+                                child: Text(
+                                  _operation,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.white70,
+                                    fontFamily: 'monospace',
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (_showMaxLimitWarning)
+                              Padding(
+                                padding: EdgeInsets.only(top: 4.0),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.warning_amber_rounded,
+                                      color: Colors.redAccent,
+                                      size: 20,
+                                    ),
+                                    SizedBox(width: 4),
+                                    Text(
+                                      'Limit Exceeded!',
+                                      style: TextStyle(
+                                        color: Colors.redAccent,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: 6),
+                      // History Container
+                      Expanded(
+                        child: Container(
+                          width: double.infinity,
+                          height: 150,
+                          margin: EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: _isDarkMode
+                                  ? [Color(0xFF2D2D4D), Color(0xFF1F1F3F)]
+                                  : [Colors.white, Color(0xFFF5F7FA)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: const Color(
+                                0xFF4F378A,
+                              ).withValues(alpha: 0.5),
+                              width: 1.5,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(
+                                  0xFF4F378A,
+                                ).withValues(alpha: 0.15),
+                                blurRadius: 8,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 3,
+                                  vertical: 3,
+                                ),
+                                child: Text(
+                                  'Calculations history (Last 5)',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF4F378A),
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                child: _savedCalculations.isEmpty
+                                    ? Center(
+                                        child: Text(
+                                          'No saved calculations',
+                                          style: TextStyle(
+                                            color: _isDarkMode
+                                                ? Colors.white54
+                                                : Colors.black54,
+                                          ),
+                                        ),
+                                      )
+                                    : ListView.builder(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                        ),
+                                        itemCount: _savedCalculations.length,
+                                        itemBuilder: (context, index) {
+                                          return Padding(
+                                            padding: EdgeInsets.symmetric(
+                                              vertical: 4,
+                                            ),
+                                            child: Text(
+                                              _savedCalculations[index],
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: _isDarkMode
+                                                    ? Colors.white70
+                                                    : Colors.black87,
+                                                fontFamily: 'monospace',
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [btncalc(1.75), btncalc(2)],
+                      ),
+                      SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [btncalc(1.25), btncalc(1.5)],
+                      ),
+                      SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [btncalc(0.75), btncalc(1)],
+                      ),
+                      SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [btncalc(0.25), btncalc(0.5)],
+                      ),
+                      SizedBox(height: 6),
+                      Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Color.fromARGB(255, 138, 55, 55),
+                              Color.fromARGB(255, 161, 91, 91),
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(
+                                0xFF4F378A,
+                              ).withValues(alpha: 0.3),
+                              blurRadius: 8,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: _saveCalculation,
+                            borderRadius: BorderRadius.circular(12),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 40,
+                                vertical: 12,
+                              ),
+                              child: Text(
+                                'Next !',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ),
-                          if (_showMaxLimitWarning)
-                            Padding(
-                              padding: EdgeInsets.only(top: 4.0),
+                        ),
+                      ),
+                      SizedBox(height: 10),
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Stack(
+                          alignment: Alignment.topRight,
+                          children: [
+                            SizedBox(
+                              width: double.infinity,
+                              child: Text(
+                                'Developed by Mohammed NOR\n NOR It! ©',
+                                style: TextStyle(
+                                  fontStyle: FontStyle.italic,
+                                  fontSize: 12,
+                                  color: _isDarkMode
+                                      ? Colors.white70
+                                      : Colors.black87,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                            Center(
                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Icon(
-                                    Icons.warning_amber_rounded,
-                                    color: Colors.redAccent,
-                                    size: 20,
+                                  FloatingActionButton(
+                                    heroTag: 'btn_settings',
+                                    mini: true,
+                                    onPressed: _manageMaxSum,
+                                    child: Icon(Icons.settings),
                                   ),
-                                  SizedBox(width: 4),
-                                  Text(
-                                    'Limit Exceeded!',
-                                    style: TextStyle(
-                                      color: Colors.redAccent,
-                                      fontWeight: FontWeight.bold,
+                                  SizedBox(width: 8),
+                                  FloatingActionButton(
+                                    heroTag: 'btn_dark_mode',
+                                    mini: true,
+                                    onPressed: _toggleDarkMode,
+                                    child: Icon(
+                                      _isDarkMode
+                                          ? Icons.dark_mode
+                                          : Icons.light_mode,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 6),
-                    // History Container
-                    Expanded(
-                      child: Container(
-                        width: double.infinity,
-                        height: 150,
-                        margin: EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: _isDarkMode
-                                ? [Color(0xFF2D2D4D), Color(0xFF1F1F3F)]
-                                : [Colors.white, Color(0xFFF5F7FA)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: Color(0xFF4F378A).withOpacity(0.5),
-                            width: 1.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Color(0xFF4F378A).withOpacity(0.15),
-                              blurRadius: 8,
-                              offset: Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 3,
-                                vertical: 3,
-                              ),
-                              child: Text(
-                                'Calculations history (Last 5)',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF4F378A),
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: _savedCalculations.isEmpty
-                                  ? Center(
-                                      child: Text(
-                                        'No saved calculations',
-                                        style: TextStyle(
-                                          color: _isDarkMode
-                                              ? Colors.white54
-                                              : Colors.black54,
-                                        ),
-                                      ),
-                                    )
-                                  : ListView.builder(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                      ),
-                                      itemCount: _savedCalculations.length,
-                                      itemBuilder: (context, index) {
-                                        return Padding(
-                                          padding: EdgeInsets.symmetric(
-                                            vertical: 4,
-                                          ),
-                                          child: Text(
-                                            _savedCalculations[index],
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: _isDarkMode
-                                                  ? Colors.white70
-                                                  : Colors.black87,
-                                              fontFamily: 'monospace',
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                            ),
                           ],
                         ),
                       ),
-                    ),
-                    SizedBox(height: 6),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [btncalc(1.75), btncalc(2)],
-                    ),
-                    SizedBox(height: 6),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [btncalc(1.25), btncalc(1.5)],
-                    ),
-                    SizedBox(height: 6),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [btncalc(0.75), btncalc(1)],
-                    ),
-                    SizedBox(height: 6),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [btncalc(0.25), btncalc(0.5)],
-                    ),
-                    SizedBox(height: 6),
-                    Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            Color.fromARGB(255, 138, 55, 55),
-                            Color.fromARGB(255, 161, 91, 91),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color(0xFF4F378A).withOpacity(0.3),
-                            blurRadius: 8,
-                            offset: Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          onTap: _saveCalculation,
-                          borderRadius: BorderRadius.circular(12),
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 40,
-                              vertical: 12,
-                            ),
-                            child: Text(
-                              'Next !',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 10),
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Stack(
-                        alignment: Alignment.topRight,
-                        children: [
-                          SizedBox(
-                            width: double.infinity,
-                            child: Text(
-                              'Developed by Mohammed NOR\n NOR It! ©',
-                              style: TextStyle(
-                                fontStyle: FontStyle.italic,
-                                fontSize: 12,
-                                color: _isDarkMode
-                                    ? Colors.white70
-                                    : Colors.black87,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                          Center(
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                FloatingActionButton(
-                                  mini: true,
-                                  onPressed: _manageMaxSum,
-                                  child: Icon(Icons.settings),
-                                ),
-                                SizedBox(width: 8),
-                                FloatingActionButton(
-                                  mini: true,
-                                  onPressed: _toggleDarkMode,
-                                  child: Icon(
-                                    _isDarkMode
-                                        ? Icons.dark_mode
-                                        : Icons.light_mode,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 6),
-                  ],
+                      SizedBox(height: 6),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -648,9 +625,9 @@ class _HomePageState extends State<HomePage> {
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Color(0xFF4F378A).withOpacity(0.3),
+              color: const Color(0xFF4F378A).withValues(alpha: 0.3),
               blurRadius: 8,
-              offset: Offset(0, 4),
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -687,13 +664,11 @@ class FullScreenAdPage extends StatefulWidget {
 
 class _FullScreenAdPageState extends State<FullScreenAdPage> {
   late int _remainingTime;
-  late DateTime _startTime;
 
   @override
   void initState() {
     super.initState();
     _remainingTime = 10; // 10 second ad
-    _startTime = DateTime.now();
     _startCountdown();
   }
 
@@ -719,15 +694,15 @@ class _FullScreenAdPageState extends State<FullScreenAdPage> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async => false, // Prevent back button
+    return PopScope(
+      canPop: false, // Prevent back button
       child: Scaffold(
-        backgroundColor: Color(0xFF4F378A),
+        backgroundColor: const Color(0xFF4F378A),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
+              const Text(
                 'Advertisement',
                 style: TextStyle(
                   fontSize: 32,
@@ -735,7 +710,7 @@ class _FullScreenAdPageState extends State<FullScreenAdPage> {
                   color: Colors.white,
                 ),
               ),
-              SizedBox(height: 40),
+              const SizedBox(height: 40),
               Container(
                 width: 200,
                 height: 200,
@@ -743,7 +718,7 @@ class _FullScreenAdPageState extends State<FullScreenAdPage> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Center(
+                child: const Center(
                   child: Icon(
                     Icons.shopping_bag,
                     size: 100,
@@ -751,8 +726,8 @@ class _FullScreenAdPageState extends State<FullScreenAdPage> {
                   ),
                 ),
               ),
-              SizedBox(height: 40),
-              Text(
+              const SizedBox(height: 40),
+              const Text(
                 'Amazing Product!',
                 style: TextStyle(
                   fontSize: 24,
@@ -760,14 +735,17 @@ class _FullScreenAdPageState extends State<FullScreenAdPage> {
                   color: Colors.white,
                 ),
               ),
-              SizedBox(height: 20),
-              Text(
+              const SizedBox(height: 20),
+              const Text(
                 'Get 50% off today',
                 style: TextStyle(fontSize: 18, color: Colors.white70),
               ),
-              SizedBox(height: 60),
+              const SizedBox(height: 60),
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 30,
+                  vertical: 15,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(30),
@@ -777,7 +755,7 @@ class _FullScreenAdPageState extends State<FullScreenAdPage> {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF4F378A),
+                    color: const Color(0xFF4F378A),
                   ),
                 ),
               ),
